@@ -523,3 +523,268 @@ public SubjectResponse create(CreateSubjectRequest request) { ... }
 | nachher | **34** |
 
 Die 6 Befunde in `SubjectService` (Klasse, Konstruktor, 4 Methoden) sind verschwunden.
+
+# 4 Git – Lösungen
+
+## 4.1 Lokales vs. remote Repository
+
+| | Lokales Repository | Remote Repository |
+|---|---|---|
+| Ort | auf dem eigenen Computer | auf einem Server, z. B. GitHub |
+| Zugriff | nur die Person an diesem Computer | alle mit Berechtigung (Team) |
+| Zweck | Arbeitskopie: ändern, committen, Branches erstellen | gemeinsamer Stand, Austausch, Backup |
+| Internet nötig | nein, Commits funktionieren offline | ja, für `clone`, `push`, `pull` |
+
+Commits entstehen zuerst nur im lokalen Repository. Mit `git push` werden sie ins remote Repository übertragen, mit `git pull` werden Änderungen vom remote ins lokale Repository geholt.
+
+## 4.2 Repository von GitHub kopieren
+
+```console
+git clone <link>
+```
+
+`<link>` ist der SSH-Link des Repositorys (GitHub → grüner Button *Code* → Tab *SSH*), z. B. `git@github.com:benutzername/projekt.git`.
+Git erstellt im aktuellen Verzeichnis einen Ordner mit allen Dateien und der kompletten Versionsgeschichte. Die Verbindung zum Original wird als `origin` gespeichert.
+
+## 4.3 Änderungen vom remote Repository übernehmen
+
+```console
+git pull
+```
+
+`git pull` führt zwei Schritte aus:
+1. `git fetch`: holt die neusten Commits vom remote Repository
+2. `git merge`: führt sie mit dem aktuellen lokalen Branch zusammen
+
+## 4.4 Lokale Änderungen ins remote Repository übertragen
+
+```console
+git status
+git add <file>
+git commit -m "<message>"
+git push
+```
+
+| Befehl | Wirkung |
+|---|---|
+| `git status` | zeigt neue, geänderte und gelöschte Dateien |
+| `git add <file>` | merkt die Änderung für den nächsten Commit vor (stagen) |
+| `git commit -m "<message>"` | speichert die vorgemerkten Änderungen als neue Version (lokal) |
+| `git push` | überträgt die lokalen Commits ins remote Repository |
+
+Bei einem neuen Branch braucht der erste Push `git push --set-upstream origin <branch>`.
+
+## 4.5 Wozu werden Branches genutzt?
+
+Ein Branch ist eine eigene Entwicklungslinie, auf der unabhängig vom Hauptstand (`main`) gearbeitet werden kann.
+
+- **Parallel arbeiten:** Mehrere Personen arbeiten gleichzeitig an verschiedenen Aufgaben, ohne sich zu stören.
+- **Features entwickeln:** z. B. `feature/video-sharing`. Das Feature wird erst nach Fertigstellung übernommen.
+- **Fehler beheben:** z. B. `fix/navbar-bug`, `hotfix/db-crash`
+- **Stabilen Stand schützen:** `main` bleibt lauffähig, halbfertiger Code landet nicht dort.
+- **Ausprobieren:** Ein Branch kann einfach gelöscht werden, wenn ein Versuch nicht funktioniert.
+- **Code Review:** Änderungen können vor dem Merge geprüft werden.
+
+## 4.6 Branches praktisch
+
+Repository `git-uebung` geklont, `README.md` war vorhanden.
+
+```console
+git branch develop
+git branch doc/readme-instructions
+
+git checkout develop
+# main.cpp erstellen
+git add main.cpp
+git commit -m "Add main.cpp"
+
+git checkout doc/readme-instructions
+# README.md ändern (Abschnitt "## Anleitung" ergänzt)
+git add README.md
+git commit -m "Add instructions to README"
+```
+
+Verlauf:
+
+```
+* a6a9584 (HEAD -> doc/readme-instructions) Add instructions to README
+| * 1415654 (develop) Add main.cpp
+|/
+* cf09190 (origin/main, origin/HEAD, main) Initial commit
+```
+
+| Branch | `README.md` | `main.cpp` |
+|---|---|---|
+| `main` | unverändert (`# git-uebung`) | nicht vorhanden |
+| `develop` | unverändert (`# git-uebung`) | vorhanden |
+| `doc/readme-instructions` | geändert (mit Abschnitt *Anleitung*) | nicht vorhanden |
+
+- **`main`:** Der Branch ist unverändert und steht noch auf dem *Initial commit*. Die Arbeit auf den anderen Branches hat ihn nicht beeinflusst.
+- **`develop`:** Nur hier existiert `main.cpp`. Die Änderung an der `README.md` aus dem anderen Branch ist nicht sichtbar.
+- **`doc/readme-instructions`:** Nur hier ist die `README.md` geändert. `main.cpp` fehlt.
+
+**Fazit:** Jeder Branch ist unabhängig. Änderungen sind nur auf dem Branch sichtbar, auf dem sie committet wurden. Bei `git checkout` tauscht Git die Dateien gegen den Stand des gewählten Branches aus. Vor einem Branch-Wechsel muss committet werden, sonst wandern nicht committete Änderungen mit.
+
+## 4.7 Vorbereitungen beim Mergen
+
+1. **Ziel-Branch auschecken** (`git checkout <ziel>`, prüfen mit `git branch`)
+   `git merge <branch>` holt die Änderungen in den *aktuellen* Branch. Man muss also auf dem Branch stehen, der die Änderungen bekommen soll.
+2. **Ziel-Branch aktualisieren** (`git pull`)
+   Andere könnten inzwischen Änderungen gepusht haben. Ohne Aktualisierung wird in einen veralteten Stand gemergt, was zu abgelehnten Pushes, zusätzlichen Merge-Commits oder Konflikten führt.
+
+Zusätzlich sollten mit `git status` keine nicht committeten Änderungen vorhanden sein.
+
+```console
+git status
+git checkout main
+git pull
+git merge develop -m "Merge develop into main"
+git push
+```
+
+## 4.8 Befehle für den Vorgang mit `develop/gui`
+
+```
+main:        0 ── 1 ─────────────── 4 (Merge) ── 5
+                   \               /
+develop/gui:        2 ────── 3 ───
+```
+
+```console
+git commit -m "Commit 0"
+git commit -m "Commit 1"
+
+git branch develop/gui main
+git checkout develop/gui
+git commit -m "Commit 2"
+git commit -m "Commit 3"
+git push --set-upstream origin develop/gui
+
+git checkout main
+git pull
+git merge develop/gui -m "Merge develop/gui into main"
+git commit -m "Commit 5"
+git push
+```
+
+Vor jedem `git commit` werden die Änderungen mit `git add <file>` gestagt.
+
+## 4.9 Befehle für den Vorgang mit `develop/gui` und `develop/messages`
+
+```
+main:              0 ── 1 ───────────────────────── 7 (Merge) ── 8
+                         \                         /
+develop/gui:              2 ── 3 ────── 6 (Merge) ─
+                                \      /
+develop/messages:                4 ── 5
+```
+
+```console
+git commit -m "Commit 0"
+git commit -m "Commit 1"
+
+git branch develop/gui main
+git checkout develop/gui
+git commit -m "Commit 2"
+git commit -m "Commit 3"
+
+git branch develop/messages develop/gui
+git checkout develop/messages
+git commit -m "Commit 4"
+git commit -m "Commit 5"
+
+git checkout develop/gui
+git merge develop/messages -m "Merge develop/messages into develop/gui"
+
+git checkout main
+git pull
+git merge develop/gui -m "Merge develop/gui into main"
+git commit -m "Commit 8"
+git push
+```
+
+`develop/messages` zweigt von `develop/gui` ab (zweiter Parameter von `git branch` = Basis). Zuerst wird `develop/messages` in `develop/gui` gemergt (6), danach `develop/gui` in `main` (7).
+
+## 4.10 Merge-Konflikt
+
+Vorbereitung:
+
+```console
+git checkout main
+# greet.py: print("Hi")
+git add greet.py
+git commit -m "Add greet.py"
+
+git branch ux/friendly-text main
+git branch ux/session-end ux/friendly-text
+
+git checkout ux/friendly-text
+# greet.py: print("Welcome")
+git add greet.py
+git commit -m "Change greeting to Welcome"
+
+git checkout ux/session-end
+# greet.py: print("Hi") / print("See you")
+git add greet.py
+git commit -m "Add goodbye message"
+```
+
+### 4.10.1 Merge-Befehl
+
+```console
+git checkout ux/friendly-text
+git merge ux/session-end -m "Merge ux/session-end into ux/friendly-text"
+```
+
+Ergebnis:
+
+```
+Auto-merging greet.py
+CONFLICT (content): Merge conflict in greet.py
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+### 4.10.2 Konflikt beheben
+
+Inhalt von `greet.py` nach dem fehlgeschlagenen Merge:
+
+```
+<<<<<<< HEAD
+print("Welcome")
+=======
+print("Hi")
+print("See you")
+>>>>>>> ux/session-end
+```
+
+- zwischen `<<<<<<< HEAD` und `=======`: Current Change (`ux/friendly-text`, Ziel des Merges)
+- zwischen `=======` und `>>>>>>> ux/session-end`: Incoming Change (`ux/session-end`)
+
+**Ursache:** Beide Branches haben dieselbe Stelle verändert. `ux/friendly-text` hat `Hi` durch `Welcome` ersetzt, `ux/session-end` hat `Hi` behalten und `See you` ergänzt. Git kann nicht automatisch entscheiden.
+
+**Lösung:** Beide Absichten übernehmen, also die neue Begrüssung und die Verabschiedung. Die Konfliktmarkierungen werden entfernt:
+
+```python
+print("Welcome")
+print("See you")
+```
+
+Merge abschliessen:
+
+```console
+git add greet.py
+git commit -m "Merge ux/session-end into ux/friendly-text"
+```
+
+Ergebnis:
+
+```
+*   4dc7321 (HEAD -> ux/friendly-text) Merge ux/session-end into ux/friendly-text
+|\
+| * ec85887 (ux/session-end) Add goodbye message
+* | 625ba3e Change greeting to Welcome
+|/
+* c2a4674 (main) Add greet.py
+```
+
+Der Merge-Commit `4dc7321` hat zwei Vorgänger und enthält die Änderungen beider Branches. `git status` meldet `nothing to commit, working tree clean`.
