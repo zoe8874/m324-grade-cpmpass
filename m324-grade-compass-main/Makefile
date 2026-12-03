@@ -5,7 +5,13 @@ SONAR_HOST_URL ?= http://sonarqube:9000
 SONAR_NETWORK ?= sonar-net
 SONAR_TOKEN ?=
 
-.PHONY: coverage linting docker docker-frontend docker-clean
+.PHONY: test clean coverage linting docker docker-frontend docker-clean
+
+test:
+	mvn -f backend/pom.xml test
+
+clean:
+	mvn -f backend/pom.xml clean
 
 coverage:
 	mvn -f backend/pom.xml test

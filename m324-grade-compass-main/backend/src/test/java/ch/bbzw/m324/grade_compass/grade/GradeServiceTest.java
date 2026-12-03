@@ -5,6 +5,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -37,13 +39,43 @@ class GradeServiceTest {
         verify(repository).save(any(Grade.class));
     }
 
-    @Test
-    void create_valueOutOfRange_throwsBadRequestAndDoesNotSave() {
-        assertThatThrownBy(() -> service.create(new CreateGradeRequest(1L, 7.0)))
+    @ParameterizedTest
+    @ValueSource(doubles = {1.0, 6.0})
+    void create_boundaryValue_isAccepted(double value) {
+        when(repository.save(any(Grade.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        GradeResponse response = service.create(new CreateGradeRequest(1L, value));
+
+        assertThat(response.value()).isEqualTo(value);
+        verify(repository).save(any(Grade.class));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0.99, 6.01})
+    void create_valueOutsideRange_throwsBadRequestAndDoesNotSave(double value) {
+        assertThatThrownBy(() -> service.create(new CreateGradeRequest(1L, value)))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
 
         verify(repository, never()).save(any());
+    }
+
+    @Test
+    void create_roundsToTwoDecimalPlaces() {
+        when(repository.save(any(Grade.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        GradeResponse response = service.create(new CreateGradeRequest(1L, 4.567));
+
+        assertThat(response.value()).isEqualTo(4.57);
+    }
+
+    @Test
+    void create_repositoryFailure_isPropagatedToCaller() {
+        IllegalStateException failure = new IllegalStateException("database unavailable");
+        when(repository.save(any(Grade.class))).thenThrow(failure);
+
+        assertThatThrownBy(() -> service.create(new CreateGradeRequest(1L, 4.5)))
+                .isSameAs(failure);
     }
 
     @Test
