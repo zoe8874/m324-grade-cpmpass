@@ -524,9 +524,9 @@ public SubjectResponse create(CreateSubjectRequest request) { ... }
 
 Die 6 Befunde in `SubjectService` (Klasse, Konstruktor, 4 Methoden) sind verschwunden.
 
-# 4 Git – Lösungen
+# 5 Git – Lösungen
 
-## 4.1 Lokales vs. remote Repository
+## 5.1 Lokales vs. remote Repository
 
 | | Lokales Repository | Remote Repository |
 |---|---|---|
@@ -537,7 +537,7 @@ Die 6 Befunde in `SubjectService` (Klasse, Konstruktor, 4 Methoden) sind verschw
 
 Commits entstehen zuerst nur im lokalen Repository. Mit `git push` werden sie ins remote Repository übertragen, mit `git pull` werden Änderungen vom remote ins lokale Repository geholt.
 
-## 4.2 Repository von GitHub kopieren
+## 5.2 Repository von GitHub kopieren
 
 ```console
 git clone <link>
@@ -546,7 +546,7 @@ git clone <link>
 `<link>` ist der SSH-Link des Repositorys (GitHub → grüner Button *Code* → Tab *SSH*), z. B. `git@github.com:benutzername/projekt.git`.
 Git erstellt im aktuellen Verzeichnis einen Ordner mit allen Dateien und der kompletten Versionsgeschichte. Die Verbindung zum Original wird als `origin` gespeichert.
 
-## 4.3 Änderungen vom remote Repository übernehmen
+## 5.3 Änderungen vom remote Repository übernehmen
 
 ```console
 git pull
@@ -574,7 +574,7 @@ git push
 
 Bei einem neuen Branch braucht der erste Push `git push --set-upstream origin <branch>`.
 
-## 4.5 Wozu werden Branches genutzt?
+## 5.5 Wozu werden Branches genutzt?
 
 Ein Branch ist eine eigene Entwicklungslinie, auf der unabhängig vom Hauptstand (`main`) gearbeitet werden kann.
 
@@ -585,7 +585,7 @@ Ein Branch ist eine eigene Entwicklungslinie, auf der unabhängig vom Hauptstand
 - **Ausprobieren:** Ein Branch kann einfach gelöscht werden, wenn ein Versuch nicht funktioniert.
 - **Code Review:** Änderungen können vor dem Merge geprüft werden.
 
-## 4.6 Branches praktisch
+## 5.6 Branches praktisch
 
 Repository `git-uebung` geklont, `README.md` war vorhanden.
 
@@ -625,7 +625,7 @@ Verlauf:
 
 **Fazit:** Jeder Branch ist unabhängig. Änderungen sind nur auf dem Branch sichtbar, auf dem sie committet wurden. Bei `git checkout` tauscht Git die Dateien gegen den Stand des gewählten Branches aus. Vor einem Branch-Wechsel muss committet werden, sonst wandern nicht committete Änderungen mit.
 
-## 4.7 Vorbereitungen beim Mergen
+## 5.7 Vorbereitungen beim Mergen
 
 1. **Ziel-Branch auschecken** (`git checkout <ziel>`, prüfen mit `git branch`)
    `git merge <branch>` holt die Änderungen in den *aktuellen* Branch. Man muss also auf dem Branch stehen, der die Änderungen bekommen soll.
@@ -642,7 +642,7 @@ git merge develop -m "Merge develop into main"
 git push
 ```
 
-## 4.8 Befehle für den Vorgang mit `develop/gui`
+## 5.8 Befehle für den Vorgang mit `develop/gui`
 
 ```
 main:        0 ── 1 ─────────────── 4 (Merge) ── 5
@@ -669,7 +669,7 @@ git push
 
 Vor jedem `git commit` werden die Änderungen mit `git add <file>` gestagt.
 
-## 4.9 Befehle für den Vorgang mit `develop/gui` und `develop/messages`
+## 5.9 Befehle für den Vorgang mit `develop/gui` und `develop/messages`
 
 ```
 main:              0 ── 1 ───────────────────────── 7 (Merge) ── 8
@@ -705,7 +705,7 @@ git push
 
 `develop/messages` zweigt von `develop/gui` ab (zweiter Parameter von `git branch` = Basis). Zuerst wird `develop/messages` in `develop/gui` gemergt (6), danach `develop/gui` in `main` (7).
 
-## 4.10 Merge-Konflikt
+## 5.10 Merge-Konflikt
 
 Vorbereitung:
 
@@ -729,7 +729,7 @@ git add greet.py
 git commit -m "Add goodbye message"
 ```
 
-### 4.10.1 Merge-Befehl
+### 5.10.1 Merge-Befehl
 
 ```console
 git checkout ux/friendly-text
