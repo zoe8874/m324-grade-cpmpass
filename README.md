@@ -1,3 +1,29 @@
+# Deployment des Notenkompasses
+
+Alle Befehle laufen im Repository-Stamm. Das Makefile leitet an das Projekt in `m324-grade-compass-main` weiter.
+
+| Aufgabe | Workflow | Aufruf |
+|---|---|---|
+| Tests (A) | `unittest.yml` geplant | `make test` |
+| Frontend prüfen (B) | `lint.yml` | `make frontend-ci eslint` |
+| Backend prüfen (B) | `lint.yml` | `make checkstyle pmd spotbugs` |
+| SonarQube lokal | separat | `make linting` |
+| Serverkonfiguration prüfen (B) | lokal | `make compose-check` |
+| Frontend veröffentlichen (B) | `pages.yml` | `make frontend-ci pages` baut das Artefakt |
+| Backend veröffentlichen (A) | `image.yml` geplant | `make image`, `make push`, `make deploy` geplant |
+
+## Übergabe an Person A
+
+- Das Image heisst `ghcr.io/zoe8874/m324-grade-cpmpass/backend`. Den veröffentlichten Tag als `IMAGE_TAG` setzen.
+- Auf dem Server `deploy/compose.yaml` und daneben eine private `.env` nach `deploy/.env.example` ablegen. Ein starkes, eindeutiges `DB_PASSWORD` setzen und den Dateizugriff auf den Deploy-Benutzer beschränken. Bei privatem Image braucht der Server Leserechte auf GHCR.
+- Ein HTTPS-Reverse-Proxy auf dem Server leitet an `127.0.0.1:8080` weiter. PostgreSQL bleibt intern. Die REST-Pfade sind `/api/subjects` und `/api/grades`.
+- Den öffentlichen Deploy-Schlüssel auf dem Server in `authorized_keys` hinterlegen. Die GitHub-Actions-Secrets heissen `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, `SSH_HOST` und `SSH_USER`. Den Hostschlüssel vor dem Speichern mit dem Fingerabdruck der Serverkonsole abgleichen.
+- Unter Settings → Pages die Quelle GitHub Actions wählen. Unter Settings → Secrets and variables → Actions → Variables die Variable `BACKEND_URL` auf die HTTPS-Adresse ohne Pfad oder `/api` setzen. Danach `pages.yml` auf `main` starten.
+- Geplante Seite [Notenkompass](https://zoe8874.github.io/m324-grade-cpmpass/). CORS erlaubt den Origin `https://zoe8874.github.io` ohne Projektpfad. Hash-Routing ermöglicht das Neuladen von Unterseiten.
+- Für die gemeinsame Pipeline können `lint.yml` und `pages.yml` über `workflow_call` eingebunden werden. Dabei die separaten Push-Trigger entfernen, um doppelte Ausführungen zu vermeiden.
+
+---
+
 # Aufgabe 02 – Software Tests
 
 ## 1. Tests ausführen

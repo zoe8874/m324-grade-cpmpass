@@ -1,0 +1,14 @@
+<FindBugsFilter>
+  <!-- Spring shares this stateless service by design. Its only field is a final repository. -->
+  <Match>
+    <Class name="ch.bbzw.m324.grade_compass.subject.SubjectController"/>
+    <Method name="&lt;init&gt;" params="ch.bbzw.m324.grade_compass.subject.SubjectService"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <!-- Hibernate reads this mapped field through reflection when saving a Grade. -->
+  <Match>
+    <Class name="ch.bbzw.m324.grade_compass.grade.Grade"/>
+    <Field name="comment"/>
+    <Bug pattern="URF_UNREAD_PUBLIC_OR_PROTECTED_FIELD"/>
+  </Match>
+</FindBugsFilter>

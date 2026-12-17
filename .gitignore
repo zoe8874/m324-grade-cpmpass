@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_ed25519*
+.sonar/
+.idea/
+.vscode/
+node_modules/
+target/
+dist/

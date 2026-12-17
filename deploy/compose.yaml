@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gcdb
+      POSTGRES_USER: gcdbUser
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "gcdbUser", "-d", "gcdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  backend:
+    image: ghcr.io/zoe8874/m324-grade-cpmpass/backend:${IMAGE_TAG:?Set IMAGE_TAG}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/gcdb
+      DB_USER: gcdbUser
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+      APP_CORS_ALLOWED_ORIGINS: https://zoe8874.github.io
+volumes:
+  pgdata:
